@@ -1,0 +1,4 @@
+[
+  { "id": "mac", "name": "Mac", "label": "Mac (local)", "host": "local", "color": "#7dd3fc" },
+  { "id": "arch", "name": "Arch", "label": "Arch (K3n0s-OS)", "host": "ssh://127.0.0.1:<SSH_PORT>", "color": "#fbbf24" }
+]

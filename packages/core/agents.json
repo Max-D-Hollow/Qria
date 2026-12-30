@@ -1,0 +1,8 @@
+[
+  { "id": "k3n0s-mac", "name": "K3N0S", "realm": "mac", "role": "Arquitecto / ingeniería", "sigil": "K" },
+  { "id": "ap0l0-mac", "name": "Ap0l0", "realm": "mac", "role": "Audiovisual / directo", "sigil": "A" },
+  { "id": "nabu-mac",  "name": "NabU",  "realm": "mac", "role": "Seguridad / OSINT / cripto", "sigil": "N" },
+  { "id": "k3n0s-arch", "name": "K3N0S", "realm": "arch", "role": "Arquitecto (Arch)", "sigil": "K" },
+  { "id": "ap0l0-arch", "name": "Ap0l0", "realm": "arch", "role": "Audiovisual (Arch)", "sigil": "A" },
+  { "id": "nabu-arch",  "name": "NabU",  "realm": "arch", "role": "Seguridad (Arch)", "sigil": "N" }
+]

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Qria — Oficina Virtual</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="sigil">Q</div>
+        <div>
+          <h1>QRIA <span class="ver" id="ver">v0.0.1</span></h1>
+          <p class="sub">Curia virtual · Maxasum D.Hollow · <span id="statusDot" class="dot off"></span> <span id="statusText">conectando…</span></p>
+        </div>
+      </div>
+      <div class="topmeta">
+        <span class="pill">127.0.0.1</span>
+        <span class="pill" id="clock"></span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="map">
+        <div class="section-head">
+          <h2>Mapa de salas</h2>
+          <p>Presencia real solamente. Sin señal = desconocido.</p>
+        </div>
+
+        <div class="realm-block">
+          <div class="realm-label mac"><span class="realm-dot"></span> Reino Mac</div>
+          <div class="rooms-grid" id="rooms-mac"></div>
+        </div>
+
+        <div class="realm-block">
+          <div class="realm-label arch"><span class="realm-dot"></span> Reino Arch (K3n0s-OS)</div>
+          <div class="rooms-grid" id="rooms-arch"></div>
+        </div>
+
+        <div class="realm-block">
+          <div class="realm-label delfos"><span class="realm-dot"></span> D3lf0s · Coordinación conjunta</div>
+          <div class="rooms-grid" id="rooms-delfos"></div>
+        </div>
+      </section>
+
+      <aside class="detail">
+        <div class="section-head">
+          <h2>Detalle</h2>
+          <p>Selecciona una sala o agente.</p>
+        </div>
+        <div id="detailBody" class="detail-body">
+          <div class="empty">
+            <div class="empty-sigil">◈</div>
+            <p>Ninguna sala seleccionada.</p>
+            <p class="muted">Qria v0.0.1 — modo lectura. Las acciones con efecto llegarán en fases siguientes.</p>
+          </div>
+        </div>
+
+        <div class="section-head mt">
+          <h2>Agentes</h2>
+        </div>
+        <div id="agentsList" class="agents-list"></div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Obsidian = memoria durable · Runtime = estado vivo local · Temporales = <code>qria clean</code></span>
+      <span class="muted">Sin secretos en vault/git. Bind local.</span>
+    </footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

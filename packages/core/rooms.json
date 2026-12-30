@@ -1,0 +1,12 @@
+[
+  { "id": "maxasum",    "name": "Despacho de Maxasum", "kind": "private",  "domain": "local", "members": ["maxasum"], "desc": "Sala privada del Master." },
+  { "id": "k3n0s-mac",  "name": "Sala K3N0S (Mac)",    "kind": "agent",    "domain": "mac",   "members": ["maxasum","k3n0s-mac"], "desc": "Arquitectura e ingeniería." },
+  { "id": "ap0l0-mac",  "name": "Sala Ap0l0 (Mac)",    "kind": "agent",    "domain": "mac",   "members": ["maxasum","ap0l0-mac"], "desc": "Audiovisual y directo." },
+  { "id": "nabu-mac",   "name": "Sala NabU (Mac)",     "kind": "agent",    "domain": "mac",   "members": ["maxasum","nabu-mac"],  "desc": "Seguridad, OSINT y cripto." },
+  { "id": "g0s3i-mac",  "name": "G0s3I (Mac)",         "kind": "council",  "domain": "mac",   "members": ["maxasum","k3n0s-mac","ap0l0-mac","nabu-mac"], "desc": "Cónclave del Mac." },
+  { "id": "k3n0s-arch", "name": "Sala K3N0S (Arch)",   "kind": "agent",    "domain": "arch",  "members": ["maxasum","k3n0s-arch"], "desc": "Arquitectura en K3n0s-OS." },
+  { "id": "ap0l0-arch", "name": "Sala Ap0l0 (Arch)",   "kind": "agent",    "domain": "arch",  "members": ["maxasum","ap0l0-arch"], "desc": "Audiovisual en K3n0s-OS." },
+  { "id": "nabu-arch",  "name": "Sala NabU (Arch)",    "kind": "agent",    "domain": "arch",  "members": ["maxasum","nabu-arch"],  "desc": "Seguridad en K3n0s-OS." },
+  { "id": "g0s3i-arch", "name": "G0s3I (Arch)",        "kind": "council",  "domain": "arch",  "members": ["maxasum","k3n0s-arch","ap0l0-arch","nabu-arch"], "desc": "Cónclave de Arch." },
+  { "id": "d3lf0s",     "name": "D3lf0s",              "kind": "delfos",   "domain": "delfos","members": ["maxasum","k3n0s-mac","ap0l0-mac","nabu-mac","k3n0s-arch","ap0l0-arch","nabu-arch"], "desc": "Coordinación conjunta Mac + Arch. Orquesta, no unifica permisos." }
+]

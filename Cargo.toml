@@ -1,0 +1,8 @@
+[package]
+name = "qria"
+version = "0.0.1"
+edition = "2021"
+
+[[bin]]
+name = "qria-broker"
+path = "apps/broker/src/main.rs"

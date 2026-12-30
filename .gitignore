@@ -1,0 +1,49 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets / credenciales (NUNCA subir)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_*
+*.token
+*.secret
+*.secrets
+credentials*.json
+*service-account*.json
+
+# Runtime/state local (fuera de git)
+.state/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.pid
+
+# Node/build
+node_modules/
+dist/
+.tmp/
+build/
+
+# Qria local runtime/caches
+.qria/
+cache/
+tmp/
+
+# Datos locales / exportaciones sensibles
+exports/
+vault-export/
+sessions-raw/
+*.local.md
+
+# Rust
+/target/

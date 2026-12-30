@@ -1,0 +1,4 @@
+{
+  "presence": ["offline", "disponible", "pensando", "trabajando", "espera_confirmacion", "error", "desconocido"],
+  "rule": "Sin señal fiable => desconocido. No fingir estados."
+}

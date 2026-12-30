@@ -1,0 +1,304 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+ROOT="$(cd "$(dirname "$SOURCE")/.." && pwd)"
+RUNTIME_DIR="$HOME/Library/Application Support/Qria"
+CACHE_DIR="$HOME/Library/Caches/Qria"
+PID_FILE="$RUNTIME_DIR/broker.pid"
+LOG_FILE="$CACHE_DIR/qria.log"
+PORT="${QRIA_PORT:-4310}"
+HOST="127.0.0.1"
+URL="http://$HOST:$PORT"
+
+tailnet_dns() {
+  tailscale status --json 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('Self',{}).get('DNSName','').rstrip('.'))" 2>/dev/null || true
+}
+
+tailnet_url() {
+  local dns
+  dns="$(tailnet_dns)"
+  if [[ -n "$dns" ]]; then
+    echo "https://$dns"
+  fi
+}
+
+tailnet_on() {
+  if ! command -v tailscale >/dev/null 2>&1; then
+    echo "Tailscale no está instalado; solo local."
+    return 0
+  fi
+  # Publica el puerto local en tailnet (HTTPS). El broker sigue en 127.0.0.1.
+  tailscale serve --bg "$PORT" >/dev/null 2>&1 || tailscale serve --bg "http://127.0.0.1:$PORT" >/dev/null 2>&1 || {
+    echo "Aviso: no se pudo activar Tailscale Serve (¿tailnet caído?). Local sigue activo."
+    return 0
+  }
+}
+
+tailnet_off() {
+  if ! command -v tailscale >/dev/null 2>&1; then
+    return 0
+  fi
+  tailscale serve reset >/dev/null 2>&1 || true
+}
+
+banner() {
+  local c=$'\033[38;5;117m'
+  local d=$'\033[2m'
+  local g=$'\033[38;5;245m'
+  local r=$'\033[0m'
+  echo "${c}"
+  if command -v figlet >/dev/null 2>&1; then
+    figlet -f "ANSI Shadow" "Qria" 2>/dev/null || echo "QRIA"
+  else
+    echo "  ██████╗ ██████╗ ██╗ █████╗ "
+    echo " ██╔═══██╗██╔══██╗██║██╔══██╗"
+    echo " ██║   ██║██████╔╝██║███████║"
+    echo " ██║▄▄ ██║██╔══██╗██║██╔══██║"
+    echo " ╚██████╔╝██║  ██║██║██║  ██║"
+    echo "  ╚══▀▀═╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝"
+  fi
+  echo "${r}${d}  developed by Max.D.Hollow${r}"
+  echo ""
+}
+
+ensure_dirs() {
+  mkdir -p "$RUNTIME_DIR" "$CACHE_DIR" "$CACHE_DIR/tmp"
+}
+
+is_running() {
+  if [[ -f "$PID_FILE" ]]; then
+    local pid
+    pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      echo "$pid"
+      return 0
+    fi
+  fi
+  return 1
+}
+
+cmd_up() {
+  banner
+  ensure_dirs
+  if pid="$(is_running)"; then
+    local turl
+    turl="$(tailnet_url)"
+    echo "Qria ya está activa (pid $pid)"
+    [[ -n "$turl" ]] && echo "  tailnet: $turl" || true
+    echo "  local:   $URL"
+    exit 0
+  fi
+  local bin="$ROOT/target/release/qria-broker"
+  if [[ ! -x "$bin" ]]; then
+    echo "Compilando broker Rust (release)..."
+    (cd "$ROOT" && cargo build --release -q)
+  fi
+  nohup env QRIA_PORT="$PORT" QRIA_ROOT="$ROOT" "$bin" >> "$LOG_FILE" 2>&1 &
+  local pid=$!
+  echo "$pid" > "$PID_FILE"
+  for _ in 1 2 3 4 5; do
+    if curl -fsS "$URL/api/status" >/dev/null 2>&1; then
+      tailnet_on
+      local turl
+      turl="$(tailnet_url)"
+      echo "Qria v0.0.1 ON (pid $pid)"
+      if [[ -n "$turl" ]]; then
+        echo "  link:    $turl  (tailnet, principal)"
+        echo "  local:   $URL  (fallback)"
+      else
+        echo "  link:    $URL  (local)"
+      fi
+      exit 0
+    fi
+    sleep 0.3
+  done
+  echo "Qria lanzada (pid $pid) pero /api/status no respondió aún. Revisa: $LOG_FILE"
+}
+
+cmd_down() {
+  tailnet_off
+  if pid="$(is_running)"; then
+    kill "$pid" 2>/dev/null || true
+    rm -f "$PID_FILE"
+    echo "Qria OFF (pid $pid)."
+  else
+    rm -f "$PID_FILE" 2>/dev/null || true
+    echo "Qria ya estaba OFF."
+  fi
+}
+
+cmd_status() {
+  ensure_dirs
+  if pid="$(is_running)"; then
+    local health turl
+    health="$(curl -fsS "$URL/api/status" 2>/dev/null || echo '{"ok":false}')"
+    turl="$(tailnet_url)"
+    echo "Qria: ON"
+    echo "  pid:     $pid"
+    if [[ -n "$turl" ]]; then
+      echo "  link:    $turl  (tailnet, principal)"
+      echo "  local:   $URL  (fallback)"
+    else
+      echo "  link:    $URL"
+    fi
+    echo "  health:  $health"
+    echo ""
+    cmd_rooms
+  else
+    local turl
+    turl="$(tailnet_url)"
+    echo "Qria: OFF"
+    [[ -n "$turl" ]] && echo "  tailnet: $turl (cuando levante)" || true
+    echo "  local:   $URL"
+    echo "  tip:     qria on"
+  fi
+}
+
+cmd_rooms() {
+  # Muestra salas y presencia real. Sin señal = desconocido.
+  if ! curl -fsS "$URL/api/status" >/dev/null 2>&1; then
+    echo "Salas: (broker no responde)"
+    return
+  fi
+  python3 - "$URL" <<'PY'
+import json, sys, urllib.request
+url = sys.argv[1]
+model = json.load(urllib.request.urlopen(url + '/api/model', timeout=2))
+presence = json.load(urllib.request.urlopen(url + '/api/presence', timeout=2))
+
+agents = {a['id']: a for a in model.get('agents', [])}
+def state_for(aid):
+    p = presence.get(aid, {})
+    return p.get('state', 'desconocido')
+
+active_states = {'disponible', 'pensando', 'trabajando', 'espera_confirmacion'}
+print('Salas:')
+for room in model.get('rooms', []):
+    members = [m for m in room.get('members', []) if m != 'maxasum']
+    states = [state_for(m) for m in members]
+    # sala activa si algún miembro está en estado activo real
+    is_active = any(s in active_states for s in states)
+    marker = '*' if is_active else ' '
+    label = room.get('name', room.get('id'))
+    domain = room.get('domain', '?')
+    if states:
+        def label_for(m):
+            a = agents.get(m, {})
+            name = a.get('name', m)
+            realm = a.get('realm', '')
+            # desambiguar nombres repetidos (K3N0S mac/arch)
+            if realm:
+                return f"{name}@{realm}"
+            return name
+        detail = ', '.join(f"{label_for(m)}={state_for(m)}" for m in members)
+    else:
+        detail = f"maxasum={state_for('maxasum')}"
+    print(f" {marker} [{domain:<6}] {label}: {detail}")
+
+active = [r.get('name') for r in model.get('rooms', [])
+          if any(state_for(m) in active_states for m in r.get('members', []) if m != 'maxasum')
+          or (r.get('id') == 'maxasum' and state_for('maxasum') in active_states)]
+# contar activos reales (no desconocido/offline)
+total = len(model.get('rooms', []))
+active_n = len(active)
+print(f"\nActivas (señal real): {active_n}/{total}")
+if active_n == 0:
+    print("Nota: sin señal real de agentes = desconocido (no fingido).")
+PY
+}
+
+cmd_logs() {
+  ensure_dirs
+  touch "$LOG_FILE"
+  echo "Logs: $LOG_FILE (Ctrl+C para salir)"
+  tail -n 50 -f "$LOG_FILE"
+}
+
+cmd_open() {
+  if ! curl -fsS "$URL/api/status" >/dev/null 2>&1; then
+    echo "Qria está OFF. Ejecuta: qria on"
+    exit 1
+  fi
+  local turl
+  turl="$(tailnet_url)"
+  local link="$URL"
+  # Preferir tailnet si está servido
+  if [[ -n "$turl" ]] && tailscale serve status >/dev/null 2>&1 && ! tailscale serve status 2>&1 | grep -q "No serve config"; then
+    link="$turl"
+  fi
+  open "$link"
+  echo "Abierto: $link"
+}
+
+cmd_clean() {
+  ensure_dirs
+  local mode="${1:-tmp}"
+  if [[ "$mode" == "--state" ]]; then
+    echo "Esto borrará estado runtime en: $RUNTIME_DIR"
+    echo "No borra el vault ni el proyecto. Requiere confirmación manual."
+    read -r -p "Escribe BORRAR para confirmar: " confirm
+    if [[ "$confirm" == "BORRAR" ]]; then
+      rm -rf "${RUNTIME_DIR:?}/"*
+      echo "Estado runtime borrado."
+    else
+      echo "Cancelado."
+    fi
+    return
+  fi
+  local before after
+  before="$(du -sh "$CACHE_DIR" 2>/dev/null | awk '{print $1}' || echo 0)"
+  rm -rf "${CACHE_DIR:?}/tmp/"* "${CACHE_DIR:?}/"*.log 2>/dev/null || true
+  mkdir -p "$CACHE_DIR/tmp"
+  after="$(du -sh "$CACHE_DIR" 2>/dev/null | awk '{print $1}' || echo 0)"
+  echo "Temporales limpiados en $CACHE_DIR (antes: $before, después: $after)."
+  echo "Estado runtime intacto en $RUNTIME_DIR."
+}
+
+cmd_help() {
+  banner
+  cat <<EOF
+Qria (Curia) v0.0.1 — CLI
+
+Uso: qria <comando>
+
+Comandos:
+  on          Enciende Qria (local + tailnet Tailscale Serve)
+  off         Apaga Qria (local + tailnet)
+  status      Estado + salas/presencia real
+  restart     Reinicia Qria
+  open        Abre la UI en el navegador (link tailnet)
+  logs        Muestra logs en vivo
+  clean       Borra SOLO temporales (~/Library/Caches/Qria)
+  clean --state  Borra estado runtime (pide confirmación)
+  help        Esta ayuda
+
+Alias: up=start=on, down=stop=off
+
+Notas:
+  - Link principal: https://<tu-mac>.ts.net (tailnet, HTTPS)
+  - Fallback local: $URL (si Tailscale cae)
+  - El broker siempre escucha solo en 127.0.0.1
+
+Variables:
+  QRIA_PORT   Puerto (default: 4310)
+EOF
+}
+
+case "${1:-help}" in
+  on|up|start)    cmd_up ;;
+  off|down|stop)  cmd_down ;;
+  status)         cmd_status ;;
+  restart)        cmd_down; cmd_up ;;
+  rooms)          cmd_rooms ;;
+  open)           cmd_open ;;
+  logs)           cmd_logs ;;
+  clean)          shift; cmd_clean "${1:-tmp}" ;;
+  help|-h|--help) cmd_help ;;
+  *) echo "Comando desconocido: $1"; echo ""; cmd_help; exit 1 ;;
+esac
