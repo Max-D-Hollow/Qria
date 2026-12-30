@@ -24,9 +24,4 @@ qria help     # Ayuda
 
 Alias: `up/start` = `on`, `down/stop` = `off`.
 
-## Notas
 
-- El broker escucha solo en `127.0.0.1`.
-- `qria on` publica la UI en tu tailnet vía Tailscale Serve (HTTPS, solo tailnet) y mantiene fallback local.
-- No se incluyen IPs, hostnames ni datos de equipo/tailnet en el repositorio.
-- Requiere Rust/Cargo. Tailscale es opcional (si no está, Qria funciona en local).
