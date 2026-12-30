@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="apps/ui/assets/logo-wordmark.svg" alt="Qria — Hollow Product" width="720" />
+</p>
+
 # Qria (Curia)
 
 Oficina/taller virtual local de Maxasum D.Hollow para interactuar con agentes por salas.

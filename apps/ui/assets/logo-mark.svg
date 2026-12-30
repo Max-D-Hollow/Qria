@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Qria">
+  <rect fill="#0a0a0a" width="256" height="256" rx="44"/>
+  <!-- pilares + arco hollow (familia Hollow H) -->
+  <path fill="#ffffff" d="
+    M54 218 L54 112
+    C54 60 84 36 128 36
+    C172 36 202 60 202 112
+    L202 148
+    L178 148
+    L178 112
+    C178 76 158 58 128 58
+    C98 58 78 76 78 112
+    L78 218 Z"/>
+  <!-- pilar derecho inferior + cola Q -->
+  <path fill="#ffffff" d="
+    M178 148 L202 148 L202 156 L232 218 L206 218 L178 164 Z"/>
+  <!-- puente inferior interior (cierra la cueva abajo, deja hollow arriba) -->
+  <path fill="#ffffff" d="
+    M78 150 L78 126 L102 126 L102 150
+    C102 160 112 168 128 168
+    C144 168 154 160 154 150
+    L154 126 L178 126 L178 150
+    C178 176 158 192 128 192
+    C98 192 78 176 78 150 Z"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Qria">
+  <defs>
+    <style>
+      .bg{fill:#0a0a0a}
+      .fg{fill:#ffffff}
+      .word{fill:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:72px;font-weight:300;letter-spacing:28px}
+      .sub{fill:rgba(255,255,255,0.35);font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:12px;font-weight:400;letter-spacing:8px}
+    </style>
+  </defs>
+  <rect class="bg" width="760" height="180"/>
+  <g transform="translate(88,88)">
+    <path class="fg" d="M-38 62 L-38 -10 C-38 -42 -20 -56 0 -56 C20 -56 38 -42 38 -10 L38 18 L24 18 L24 -10 C24 -32 14 -42 0 -42 C-14 -42 -24 -32 -24 -10 L-24 62 Z"/>
+    <path class="fg" d="M24 18 L38 18 L38 22 L58 62 L42 62 L24 30 Z"/>
+    <path class="fg" d="M-24 18 L-24 4 L-10 4 L-10 18 C-10 30 -4 36 0 36 C4 36 10 30 10 18 L10 4 L24 4 L24 18 C24 40 14 50 0 50 C-14 50 -24 40 -24 18 Z"/>
+  </g>
+  <text class="word" x="168" y="104">QRIA</text>
+  <text class="sub" x="170" y="136">HOLLOW PRODUCT</text>
+</svg>
